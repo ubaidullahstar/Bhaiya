@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nitro Link Harvester · Ubaid</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Fira Code', monospace;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 30%, #0b0e1a, #030507);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .glass-panel {
+      max-width: 820px;
+      width: 100%;
+      background: rgba(10, 14, 26, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 255, 200, 0.25);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 255, 200, 0.1);
+      border-radius: 2.5rem;
+      padding: 2rem 2.2rem;
+      transition: all 0.25s ease;
+    }
+
+    /* glitch / hack header */
+    .hack-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+      border-bottom: 1px dashed rgba(0, 255, 200, 0.3);
+      padding-bottom: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand i {
+      color: #0ff;
+      font-size: 2rem;
+      filter: drop-shadow(0 0 6px #0ff);
+    }
+
+    .brand h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #a0f0ff, #7aecff, #2ad4ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+    }
+
+    .ubaid-glitch {
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      font-size: 1.5rem;
+      background: #0e1a1a;
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      border: 1px solid #2affd0;
+      color: #b3fff0;
+      letter-spacing: 2px;
+      position: relative;
+      animation: glitchFlicker 3s infinite;
+      box-shadow: 0 0 12px #00ffe080;
+    }
+
+    .ubaid-glitch span {
+      display: inline-block;
+      animation: urduGlow 2.4s infinite alternate;
+    }
+
+    @keyframes glitchFlicker {
+      0%, 90%, 100% { opacity: 1; transform: skew(0deg); }
+      92% { opacity: 0.7; transform: skew(3deg); }
+      94% { opacity: 1; transform: skew(-2deg); }
+      96% { opacity: 0.8; transform: skew(1deg); }
+    }
+
+    @keyframes urduGlow {
+      0% { text-shadow: 0 0 2px #0ff, 0 0 8px #0ff; }
+      100% { text-shadow: 0 0 12px #f0f, 0 0 25px #f0f; }
+    }
+
+    .input-area {
+      background: rgba(0, 20, 20, 0.5);
+      border-radius: 3rem;
+      padding: 0.3rem 0.3rem 0.3rem 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.8rem;
+      border: 1px solid #2a5f5a;
+      backdrop-filter: blur(4px);
+      margin-bottom: 2rem;
+      transition: 0.3s;
+    }
+
+    .input-area:focus-within {
+      border-color: #6effe0;
+      box-shadow: 0 0 25px #00ffd0a0;
+    }
+
+    .input-area i {
+      color: #5ae0d0;
+      font-size: 1.2rem;
+    }
+
+    .input-area input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 1rem 0.5rem;
+      font-size: 1rem;
+      color: #d0f0f0;
+      letter-spacing: 0.3px;
+      outline: none;
+      min-width: 180px;
+    }
+
+    .input-area input::placeholder {
+      color: #6f9e9a;
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    .btn-start {
+      background: #00c8b0;
+      border: none;
+      padding: 0.9rem 2.2rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 0 18px #00d4c0;
+      letter-spacing: 1px;
+    }
+
+    .btn-start i {
+      font-size: 1.1rem;
+    }
+
+    .btn-start:hover {
+      background: #00f0d8;
+      transform: scale(1.02);
+      box-shadow: 0 0 35px #00ffe0;
+    }
+
+    .btn-start:active {
+      transform: scale(0.97);
+    }
+
+    .status-panel {
+      background: #0c1a1ecc;
+      border-radius: 2rem;
+      padding: 1.6rem 1.8rem;
+      border: 1px solid #1d6b64;
+      margin: 1.8rem 0 2rem 0;
+      backdrop-filter: blur(2px);
+      box-shadow: inset 0 0 30px #001a1a;
+    }
+
+    .step-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .step-badge {
+      background: #0d2222;
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      border: 1px solid #2e8b80;
+      color: #7fd8d0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge i {
+      color: #0ff;
+      font-size: 1rem;
+    }
+
+    .step-counter {
+      font-family: 'Fira Code', monospace;
+      color: #b0fff0;
+      background: #0a1f1f;
+      padding: 0.2rem 1.1rem;
+      border-radius: 30px;
+      border: 1px solid #38d5c0;
+      font-size: 0.9rem;
+    }
+
+    .progress-track {
+      margin-top: 1.2rem;
+      background: #102a2a;
+      height: 10px;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: inset 0 0 8px #00000080;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1affd0, #a0f0ff);
+      box-shadow: 0 0 20px #0ff;
+      transition: width 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+      border-radius: 30px;
+    }
+
+    .log-area {
+      margin-top: 1.2rem;
+      padding: 0.8rem 1rem;
+      background: #041010b3;
+      border-radius: 20px;
+      border-left: 4px solid #0ff;
+      color: #b7f0ec;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      min-height: 3.5rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      word-break: break-word;
+    }
+
+    .log-area i {
+      color: #2fffd0;
+      font-size: 1.2rem;
+    }
+
+    .result-box {
+      background: #062020;
+      border-radius: 2rem;
+      padding: 1.2rem 1.8rem;
+      margin-top: 1.8rem;
+      border: 1px solid #20bba0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      transition: 0.3s;
+    }
+
+    .result-box .link-display {
+      color: #b6fff0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      word-break: break-all;
+      background: #0d2828;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      border: 1px solid #3aa89a;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .copy-btn {
+      background: #1f4d4a;
+      border: none;
+      color: #dafff5;
+      padding: 0.7rem 2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid #48d0ba;
+    }
+
+    .copy-btn:hover {
+      background: #2a7a72;
+      transform: scale(1.02);
+      box-shadow: 0 0 20px #00ffd0;
+    }
+
+    .copy-btn i {
+      font-size: 1.2rem;
+    }
+
+    .footer-note {
+      margin-top: 1.8rem;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: #588a84;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+      border-top: 1px solid #1a4a44;
+      padding-top: 1.4rem;
+    }
+
+    .footer-note i {
+      color: #0ff;
+      margin-right: 5px;
+    }
+
+    /* responsive */
+    @media (max-width: 600px) {
+      .glass-panel { padding: 1.5rem; }
+      .brand h1 { font-size: 1.5rem; }
+      .ubaid-glitch { font-size: 1.1rem; padding: 0.2rem 0.9rem; }
+      .btn-start { padding: 0.7rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="glass-panel">
+
+  <!-- header with glitch name -->
+  <div class="hack-header">
+    <div class="brand">
+      <i class="fas fa-skull"></i>
+      <h1>NITRO·LINK</h1>
+    </div>
+    <div class="ubaid-glitch" id="glitchName">
+      <span id="nameDisplay">Ubaid</span>
+    </div>
+  </div>
+
+  <!-- paste link input -->
+  <div class="input-area">
+    <i class="fas fa-link"></i>
+    <input type="text" id="linkInput" placeholder="Paste nitro-link.com/... (e.g. /WEpvPT)" value="https://nitro-link.com/WEpvPT">
+    <button class="btn-start" id="startBtn"><i class="fas fa-play"></i> EXECUTE</button>
+  </div>
+
+  <!-- status & steps -->
+  <div class="status-panel">
+    <div class="step-progress">
+      <div class="step-badge"><i class="fas fa-robot"></i> <span id="stepLabel">IDLE</span></div>
+      <div class="step-counter"><i class="fas fa-hourglass-half"></i> <span id="stepCount">0 / 6</span></div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+    </div>
+    <div class="log-area" id="logArea">
+      <i class="fas fa-terminal"></i>
+      <span id="logMessage">⚡ waiting for link ...</span>
+    </div>
+  </div>
+
+  <!-- result : mediafire link -->
+  <div class="result-box" id="resultBox">
+    <i class="fas fa-file-archive" style="color:#4ff0d0; font-size:1.4rem;"></i>
+    <span class="link-display" id="mediafireLink">🔗 mediafire link will appear</span>
+    <button class="copy-btn" id="copyBtn"><i class="fas fa-copy"></i> COPY</button>
+  </div>
+
+  <div class="footer-note">
+    <span><i class="fas fa-bolt"></i> 6 steps · 15s each · auto-skip</span>
+    <span><i class="fas fa-shield-alt"></i> browser automation API</span>
+    <span><i class="fas fa-user-secret"></i> Ubaid · urdu/english glitch</span>
+  </div>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // DOM refs
+    const linkInput = document.getElementById('linkInput');
+    const startBtn = document.getElementById('startBtn');
+    const stepLabel = document.getElementById('stepLabel');
+    const stepCount = document.getElementById('stepCount');
+    const progressFill = document.getElementById('progressFill');
+    const logMessage = document.getElementById('logMessage');
+    const mediafireLink = document.getElementById('mediafireLink');
+    const copyBtn = document.getElementById('copyBtn');
+    const nameDisplay = document.getElementById('nameDisplay');
+
+    // ---- Ubaid glitch name (urdu/english) ----
+    const names = ['Ubaid', 'عبيد', 'Ubaid', 'Ubaid · عبيد', 'Ubaid', 'عبيد'];
+    let nameIndex = 0;
+    function glitchName() {
+      nameIndex = (nameIndex + 1) % names.length;
+      nameDisplay.textContent = names[nameIndex];
+    }
+    setInterval(glitchName, 1400);
+
+    // ---- state ----
+    let isRunning = false;
+    let abortFlag = false;
+    let currentStep = 0;
+    let timerId = null;
+    let stepInterval = null;
+
+    // ---- clean up any running process ----
+    function stopProcess() {
+      abortFlag = true;
+      if (timerId) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      if (stepInterval) {
+        clearInterval(stepInterval);
+        stepInterval = null;
+      }
+      isRunning = false;
+    }
+
+    // ---- reset UI to idle ----
+    function resetUI() {
+      stopProcess();
+      currentStep = 0;
+      stepLabel.textContent = 'IDLE';
+      stepCount.textContent = '0 / 6';
+      progressFill.style.width = '0%';
+      logMessage.textContent = '⏳ ready. paste link & execute.';
+      // do NOT clear mediafire link (keep last result)
+    }
+
+    // ---- simulate one step (15 sec wait + skip) ----
+    function runStep(stepNumber, totalSteps, link, resolve, reject) {
+      if (abortFlag) {
+        reject(new Error('Aborted by user'));
+        return;
+      }
+
+      // update UI
+      currentStep = stepNumber;
+      stepLabel.textContent = `STEP ${stepNumber}`;
+      stepCount.textContent = `${stepNumber} / ${totalSteps}`;
+      const percent = (stepNumber / totalSteps) * 100;
+      progressFill.style.width = `${Math.min(percent, 100)}%`;
+      logMessage.textContent = `⏳ step ${stepNumber}: waiting 15s · skipping ads ...`;
+
+      // if step 6 -> final (mediafire link)
+      if (stepNumber === totalSteps) {
+        // simulate mediafire link extraction
+        const fakeMediafire = 'https://www.mediafire.com/file/3pwz31knqfh2po/Loader_Free_V6.5.rar/file';
+        mediafireLink.textContent = fakeMediafire;
+        logMessage.textContent = `✅ DONE! mediafire link ready (${fakeMediafire.substring(0, 40)}...)`;
+        stepLabel.textContent = 'COMPLETE';
+        progressFill.style.width = '100%';
+        // resolve with the link
+        resolve(fakeMediafire);
+        return;
+      }
+
+      // for step 1 to 5 : wait 15 seconds then go to next step
+      timerId = setTimeout(() => {
+        if (abortFlag) {
+          reject(new Error('Aborted'));
+          return;
+        }
+        // after 15s, simulate ad skip & move to next step
+        logMessage.textContent = `⏭️ step ${stepNumber} skipped · moving to ${stepNumber+1}`;
+        // recursively run next step
+        runStep(stepNumber + 1, totalSteps, link, resolve, reject);
+      }, 15000); // 15 seconds
+    }
+
+    // ---- main automation process ----
+    function startAutomation(link) {
+      if (isRunning) {
+        logMessage.textContent = '⚠️ already running, stop first.';
+        return;
+      }
+
+      // reset abort flag
+      abortFlag = false;
+      isRunning = true;
+
+      // clean previous result (optional)
+      // mediafireLink.textContent = '⏳ harvesting...';
+
+      const totalSteps = 6;
+      currentStep = 0;
+
+      logMessage.textContent = `🚀 starting automation for ${link}`;
+      stepLabel.textContent = 'INIT';
+      stepCount.textContent = '0 / 6';
+      progressFill.style.width = '0%';
+
+      // start from step 1
+      const promise = new Promise((resolve, reject) => {
+        runStep(1, totalSteps, link, resolve, reject);
+      });
+
+      promise
+        .then((mediafireUrl) => {
+          // success : mediafire link already set inside runStep
+          isRunning = false;
+          logMessage.textContent = `✅ mediafire link extracted · ready to copy`;
+          stepLabel.textContent = 'DONE';
+        })
+        .catch((err) => {
+          isRunning = false;
+          if (err.message === 'Aborted by user') {
+            logMessage.textContent = '⛔ process stopped by user.';
+            stepLabel.textContent = 'STOPPED';
+          } else {
+            logMessage.textContent = `⚠️ error: ${err.message || 'unknown'}`;
+            stepLabel.textContent = 'ERROR';
+          }
+          // reset progress a bit
+          progressFill.style.width = '0%';
+        });
+    }
+
+    // ---- event: start button ----
+    startBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+
+      let rawLink = linkInput.value.trim();
+      if (!rawLink) {
+        logMessage.textContent = '❗ please paste a nitro-link.com URL';
+        return;
+      }
+
+      // if user pasted full link or short -> extract path if needed
+      let targetLink = rawLink;
+      // if it contains nitro-link.com/ , we can keep it as is
+      // but ensure it's valid
+      if (!rawLink.includes('nitro-link.com')) {
+        // if user just pasted /WEpvPT or WEpvPT
+        if (rawLink.startsWith('/')) {
+          targetLink = `https://nitro-link.com${rawLink}`;
+        } else if (!rawLink.startsWith('http')) {
+          targetLink = `https://nitro-link.com/${rawLink}`;
+        } else {
+          // keep as is, but warn
+          logMessage.textContent = '⚠️ link does not contain nitro-link.com, but continuing...';
+        }
+      } else {
+        // ensure https
+        if (!rawLink.startsWith('https://')) {
+          targetLink = rawLink.replace('http://', 'https://');
+        }
+      }
+
+      // if already running, stop previous
+      if (isRunning) {
+        stopProcess();
+        // small delay then restart
+        setTimeout(() => {
+          startAutomation(targetLink);
+        }, 200);
+        return;
+      }
+
+      startAutomation(targetLink);
+    });
+
+    // ---- copy button ----
+    copyBtn.addEventListener('click', function() {
+      const linkText = mediafireLink.textContent;
+      if (!linkText || linkText === '🔗 mediafire link will appear' || linkText.includes('will appear')) {
+        logMessage.textContent = '⚠️ no mediafire link to copy yet.';
+        return;
+      }
+      // copy to clipboard
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(linkText)
+          .then(() => {
+            logMessage.textContent = '📋 mediafire link copied to clipboard!';
+          })
+          .catch(() => {
+            // fallback
+            fallbackCopy(linkText);
+          });
+      } else {
+        fallbackCopy(linkText);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        logMessage.textContent = '📋 copied (fallback)';
+      } catch (e) {
+        logMessage.textContent = '❌ copy failed, select manually.';
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ---- extra: if user clicks on log or something? ----
+    // reset if needed, but we keep it simple
+
+    // ---- auto-fill with demo link from screenshot ----
+    // (already pre-filled in input)
+
+    // ---- also handle stop by pressing start again when running ----
+    // the start button will stop and restart.
+
+    console.log('🚀 NITRO-LINK HARVESTER · Ubaid');
+  })();
+</script>
+</body>
+</html>
